@@ -48,11 +48,11 @@ namespace ReplaceAssy.Services
             return path;
         }
 
-        public void ReplaceTopLevelComponent(string currentAssemblyNumber, string replacementPath, bool replaceAllInstances)
+        public void ReplaceTopLevelComponent(string currentComponentNumber, string replacementPath, bool replaceAllInstances)
         {
             IAssemblyDoc assembly = GetActiveAssembly();
             var model = (IModelDoc2)assembly;
-            IComponent2 component = FindTopLevelComponent(assembly, currentAssemblyNumber);
+            IComponent2 component = FindTopLevelComponent(assembly, currentComponentNumber);
 
             model.ClearSelection2(true);
             if (!component.Select4(false, null, false))
@@ -75,10 +75,12 @@ namespace ReplaceAssy.Services
             model.EditRebuild3();
         }
 
-        private static IComponent2 FindTopLevelComponent(IAssemblyDoc assembly, string assemblyNumber)
+        private static IComponent2 FindTopLevelComponent(IAssemblyDoc assembly, string componentNumber)
         {
-            string expectedFileName = NormalizeAssemblyFileName(assemblyNumber);
-            string expectedName = Path.GetFileNameWithoutExtension(expectedFileName);
+            string trimmed = componentNumber.Trim();
+            bool hasExtension = trimmed.EndsWith(".sldasm", StringComparison.OrdinalIgnoreCase) ||
+                                trimmed.EndsWith(".sldprt", StringComparison.OrdinalIgnoreCase);
+
             object[] components = assembly.GetComponents(true) as object[];
 
             if (components == null || components.Length == 0)
@@ -98,15 +100,26 @@ namespace ReplaceAssy.Services
                 string componentFileName = Path.GetFileName(componentPath);
                 string componentName = component.Name2 ?? string.Empty;
 
-                if (string.Equals(componentFileName, expectedFileName, StringComparison.OrdinalIgnoreCase) ||
-                    componentName.IndexOf(expectedName, StringComparison.OrdinalIgnoreCase) >= 0)
+                if (hasExtension)
                 {
-                    return component;
+                    if (string.Equals(componentFileName, trimmed, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return component;
+                    }
+                }
+                else
+                {
+                    string componentFileNameWithoutExt = Path.GetFileNameWithoutExtension(componentPath);
+                    if (string.Equals(componentFileNameWithoutExt, trimmed, StringComparison.OrdinalIgnoreCase) ||
+                        componentName.IndexOf(trimmed, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        return component;
+                    }
                 }
             }
 
             throw new FileNotFoundException(
-                "Top-level component '" + expectedFileName + "' was not found in the active assembly. " +
+                "Top-level component '" + trimmed + "' was not found in the active assembly. " +
                 "If it is nested, open the parent sub-assembly and run the tool there.");
         }
 
@@ -130,14 +143,6 @@ namespace ReplaceAssy.Services
             }
 
             return (IAssemblyDoc)model;
-        }
-
-        private static string NormalizeAssemblyFileName(string value)
-        {
-            string trimmed = value.Trim();
-            return trimmed.EndsWith(".sldasm", StringComparison.OrdinalIgnoreCase)
-                ? trimmed
-                : trimmed + ".sldasm";
         }
     }
 }

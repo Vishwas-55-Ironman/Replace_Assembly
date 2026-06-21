@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ReplaceAssy")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+59fc13700799f943099ae7201db2bab94fc9023d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b18c71531246dd557b97100d9e5b497c9a48ffdf")]
 [assembly: System.Reflection.AssemblyProductAttribute("ReplaceAssy")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ReplaceAssy")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

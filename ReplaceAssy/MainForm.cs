@@ -41,7 +41,7 @@ namespace ReplaceAssy
 
         private void BuildUi()
         {
-            Text = "Replace Assembly from SOLIDWORKS PDM";
+            Text = "Replace Component from SOLIDWORKS PDM";
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(900, 620);
             Size = new Size(980, 680);
@@ -61,7 +61,7 @@ namespace ReplaceAssy
             var title = new Label
             {
                 AutoSize = true,
-                Text = "Replace assembly in active SOLIDWORKS assembly",
+                Text = "Replace assembly/part in active SOLIDWORKS assembly",
                 Font = new Font(Font.FontFamily, 15, FontStyle.Bold),
                 Margin = new Padding(0, 0, 0, 12)
             };
@@ -313,10 +313,10 @@ namespace ReplaceAssy
                 return;
             }
 
-            RunWithStatus("Searching and replacing assembly...", delegate
+            RunWithStatus("Searching and replacing component...", delegate
             {
                 Log("Searching vault '" + vault.Name + "' for '" + replacementAssembly + "'...");
-                string replacementPath = _pdmVaultService.FindAssemblyInVault(vault.Name, replacementAssembly, Handle);
+                string replacementPath = _pdmVaultService.FindComponentInVault(vault.Name, replacementAssembly, Handle);
                 Log("Replacement file found: " + replacementPath);
 
                 _solidWorksService.ReplaceTopLevelComponent(currentAssembly, replacementPath, _replaceAllCheckBox.Checked);
@@ -339,7 +339,7 @@ namespace ReplaceAssy
 
             if (string.IsNullOrWhiteSpace(currentAssembly) || string.IsNullOrWhiteSpace(replacementAssembly))
             {
-                MessageBox.Show(this, "Enter current assembly number and replacement assembly number.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Enter current component number and replacement component number.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 

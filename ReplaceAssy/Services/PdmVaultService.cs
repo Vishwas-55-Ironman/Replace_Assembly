@@ -27,31 +27,48 @@ namespace ReplaceAssy.Services
                 .ToList();
         }
 
-        public string FindAssemblyInVault(string vaultName, string assemblyNumber, IntPtr ownerWindow)
+        public string FindComponentInVault(string vaultName, string componentNumber, IntPtr ownerWindow)
         {
-            string fileName = NormalizeAssemblyFileName(assemblyNumber);
+            string trimmed = componentNumber.Trim();
+            bool hasExtension = trimmed.EndsWith(".sldasm", StringComparison.OrdinalIgnoreCase) ||
+                                trimmed.EndsWith(".sldprt", StringComparison.OrdinalIgnoreCase);
+
             var vault = new EdmVault5();
             vault.LoginAuto(vaultName, ownerWindow.ToInt32());
 
-            IEdmSearch5 search = vault.CreateSearch();
-            search.FindFiles = true;
-            search.FindFolders = false;
-            search.Recursive = true;
-            search.FileName = fileName;
-
-            IEdmSearchResult5 result = search.GetFirstResult();
-            while (result != null)
+            List<string> fileNamesToSearch = new List<string>();
+            if (hasExtension)
             {
-                if (string.Equals(Path.GetFileName(result.Path), fileName, StringComparison.OrdinalIgnoreCase))
-                {
-                    EnsureLocalCopy(vault, result.Path);
-                    return result.Path;
-                }
-
-                result = search.GetNextResult();
+                fileNamesToSearch.Add(trimmed);
+            }
+            else
+            {
+                fileNamesToSearch.Add(trimmed + ".sldasm");
+                fileNamesToSearch.Add(trimmed + ".sldprt");
             }
 
-            throw new FileNotFoundException("Assembly '" + fileName + "' was not found in vault '" + vaultName + "'.");
+            foreach (string fileName in fileNamesToSearch)
+            {
+                IEdmSearch5 search = vault.CreateSearch();
+                search.FindFiles = true;
+                search.FindFolders = false;
+                search.Recursive = true;
+                search.FileName = fileName;
+
+                IEdmSearchResult5 result = search.GetFirstResult();
+                while (result != null)
+                {
+                    if (string.Equals(Path.GetFileName(result.Path), fileName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        EnsureLocalCopy(vault, result.Path);
+                        return result.Path;
+                    }
+
+                    result = search.GetNextResult();
+                }
+            }
+
+            throw new FileNotFoundException("Component '" + trimmed + "' was not found in vault '" + vaultName + "'.");
         }
 
         public bool IsFileCheckedOut(string vaultName, string filePath, IntPtr ownerWindow)
@@ -121,14 +138,6 @@ namespace ReplaceAssy.Services
             object callback = null;
             object parentWindow = null;
             file.GetFileCopy(folder.ID, ref callback, ref parentWindow, 0, string.Empty);
-        }
-
-        private static string NormalizeAssemblyFileName(string value)
-        {
-            string trimmed = value.Trim();
-            return trimmed.EndsWith(".sldasm", StringComparison.OrdinalIgnoreCase)
-                ? trimmed
-                : trimmed + ".sldasm";
         }
     }
 }
